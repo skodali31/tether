@@ -114,7 +114,8 @@ logs it.
 Results are cut off at 12,000 characters before they go back to the model. Each
 specialist attempt also has a spending limit (`SPECIALIST_BUDGET_USD`, default $0.40).
 Once an attempt passes it, its tool calls are refused and it must answer with what it
-has. Both limits came from a measured failure (see [Cost](#cost)).
+has. A model without a known price counts at the highest price, so the limit still
+holds. Both limits came from a measured failure (see [Cost](#cost)).
 
 ## Memory
 
@@ -182,7 +183,7 @@ spans from the API, the workers, parallel specialists and human waits all join u
 kinds are segment (one run of the graph), node, agent, llm, tool, memory and human. LLM
 spans carry the model, tokens, cost, and the full prompt and response.
 
-Spans are stored in Postgres, and optionally sent to Jaeger. From them:
+Tether's own spans are stored in Postgres, and optionally sent to Jaeger. From them:
 
 - the **trace explorer** shows a color-coded span tree with timelines, cost by agent,
   and the full prompts and tool inputs and outputs;
@@ -238,7 +239,7 @@ it saved memories ($0.02), which replays skip.
 
 | Suite | Runs against | Cost | Count |
 |---|---|---|---|
-| `make test` | Fakes: a scripted model, SQLite, in-memory Chroma and Redis | none | 139 |
+| `make test` | Fakes: a scripted model, SQLite, in-memory Chroma and Redis | none | 141 |
 | `make e2e` | Real Postgres, Redis and ChromaDB, with a scripted model, through the HTTP API and a real Celery worker | none | 5 |
 | `make e2e-live` | The above, plus Claude | about $0.75 | 5 |
 
@@ -276,7 +277,8 @@ The live tests check behaviour that should hold on any good run:
 
 ## Limitations
 
-- **No authentication.** The API and dashboards are open to anyone who can reach them.
+- **No authentication.** The API and dashboards are open to anyone who can reach them, so
+  Docker Compose publishes every port on the local machine only.
 - **No cancel.** A running task can't be stopped through the API; the spending limit is
   the only brake.
 - **Docker socket.** The worker uses the host's Docker socket to start sandboxes, which

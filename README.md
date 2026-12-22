@@ -5,7 +5,7 @@ each other's work and learn from past tasks, while staying tethered to a person 
 approves what matters.
 
 ![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)
-![LangGraph](https://img.shields.io/badge/LangGraph-1.2-1C3C3C)
+![LangGraph](https://img.shields.io/badge/LangGraph-1.3-1C3C3C)
 ![Claude](https://img.shields.io/badge/Claude-Opus%205.5%20%2B%20Sonnet%205.5-D97757)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![Docker Compose](https://img.shields.io/badge/Docker%20Compose-2496ED?logo=docker&logoColor=white)
@@ -75,7 +75,8 @@ The trace explorer at the top of this page shows where the time and money went i
 
 ## Try it
 
-You need Docker and an [Anthropic API key](https://console.anthropic.com/).
+You need Docker, [uv](https://docs.astral.sh/uv/) and an
+[Anthropic API key](https://console.anthropic.com/).
 
 ```bash
 git clone https://github.com/skodali31/tether.git
@@ -98,7 +99,7 @@ done and two human check-ins each run. When the price pages couldn't be read dir
 the final answers said so and marked which numbers needed checking, instead of making
 them up.
 
-**Tests:** 139 unit tests, plus end-to-end tests on the real services, all run in CI.
+**Tests:** 141 unit tests, plus end-to-end tests on the real services, all run in CI.
 
 ```bash
 make test    # fast unit tests, no API cost
@@ -110,7 +111,7 @@ make e2e     # end-to-end tests (needs `make up`)
 - **A runaway agent.** The first demo spent **$2.71** without finishing. One agent kept
   downloading a huge price file, and every step got more expensive. The traces showed
   exactly where the money went. I added a spending limit per agent and capped tool output
-  size, and the same task now finishes for under $1.10.
+  size, and the same task now finishes for $1.10 or less.
 - **A reviewer that was too strict.** Early on it rejected good work over style. Now it
   separates real problems from suggestions, and only real problems cause a retry.
 - **Memory that missed things.** A saved preference wasn't being found for unrelated
