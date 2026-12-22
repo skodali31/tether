@@ -1,9 +1,9 @@
 # One image for the API and the Celery worker.
 FROM python:3.11-slim
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.17 /uv /usr/local/bin/uv
 # Docker CLI only (no daemon): the worker runs code_exec sandboxes on the host's Docker.
-COPY --from=docker:27-cli /usr/local/bin/docker /usr/local/bin/docker
+COPY --from=docker:29-cli /usr/local/bin/docker /usr/local/bin/docker
 
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=1 \
     PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1
