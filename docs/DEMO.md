@@ -1,6 +1,6 @@
 # Demo video script (under 5 minutes)
 
-The showcase task takes about 4½ minutes to run, so the video doesn't wait for it live.
+The showcase task takes about 5 minutes to run, so the video doesn't wait for it live.
 Start one run before recording, and cut between it and the dashboards. Times below are
 for the edited video.
 

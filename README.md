@@ -99,7 +99,8 @@ done and two human check-ins each run. When the price pages couldn't be read dir
 the final answers said so and marked which numbers needed checking, instead of making
 them up.
 
-**Tests:** 141 unit tests, plus end-to-end tests on the real services, all run in CI.
+**Tests:** 141 unit tests and 10 end-to-end tests on the real services. CI runs all but
+the 5 that call Claude.
 
 ```bash
 make test    # fast unit tests, no API cost
@@ -119,12 +120,18 @@ make e2e     # end-to-end tests (needs `make up`)
   they apply everywhere.
 - **Crashes without double work.** If a worker dies, the job is redelivered. Every run
   continues from its last saved step, so running it twice is harmless.
+- **A failure nobody could see.** A package upgrade broke long-term memory, but tasks
+  still finished normally, because a memory error never fails a task. An end-to-end test
+  caught it. I held that package at a working version, and memory errors now show up in
+  the logs.
 
 ## Limitations
 
 - No login on the API or dashboards.
 - No cancel button for a running task.
 - Claude only for now; support for other providers is planned.
+
+What's done and what's next is in the [roadmap](docs/ROADMAP.md).
 
 ## Tech stack
 

@@ -151,6 +151,9 @@ flowchart LR
   one general memory that keeps their combined usage. All of this is in the memory
   dashboard and API.
 - **Isolation.** Replays never write memories, and a memory failure never fails a task.
+  It is logged as a warning instead. It used to be recorded only in the run's state, so
+  when a `tokenizers` upgrade broke ChromaDB's embeddings, a failing end-to-end test was
+  the only sign. That package is now held below 1.0.
 
 ## Human in the loop
 
@@ -183,7 +186,10 @@ spans from the API, the workers, parallel specialists and human waits all join u
 kinds are segment (one run of the graph), node, agent, llm, tool, memory and human. LLM
 spans carry the model, tokens, cost, and the full prompt and response.
 
-Tether's own spans are stored in Postgres, and optionally sent to Jaeger. From them:
+Spans are stored in Postgres, and optionally sent to Jaeger. Only Tether's own spans are
+stored: FastAPI traces itself through the same provider, and its spans for every health
+check would otherwise fill the table. The Anthropic SDK's own spans are turned off, since
+each model call already has one. From the stored spans:
 
 - the **trace explorer** shows a color-coded span tree with timelines, cost by agent,
   and the full prompts and tool inputs and outputs;
@@ -212,12 +218,15 @@ final answer.
   finished are kept.
 - **Restart recovery.** In single-process mode, runs left half-done are restarted when
   the API starts.
+- **Service restarts.** In Docker Compose, every service comes back by itself after a
+  crash or a Docker restart, unless it was stopped on purpose.
 - **Spend limits.** The per-attempt budget bounds what a runaway specialist can spend.
 
 ## Cost
 
-Measured on the showcase task. The task: research the prices of three object-storage
-providers, put them in a CSV, compute monthly bills with code, and write a summary.
+Measured on the showcase task in November 2026, with the models listed above. The task:
+research the prices of three object-storage providers, put them in a CSV, compute monthly
+bills with code, and write a summary.
 
 | Run | Result | Cost | Model calls | Time |
 |---|---|---|---|---|
@@ -242,6 +251,10 @@ it saved memories ($0.02), which replays skip.
 | `make test` | Fakes: a scripted model, SQLite, in-memory Chroma and Redis | none | 141 |
 | `make e2e` | Real Postgres, Redis and ChromaDB, with a scripted model, through the HTTP API and a real Celery worker | none | 5 |
 | `make e2e-live` | The above, plus Claude | about $0.75 | 5 |
+
+GitHub Actions runs lint, the unit tests, the scripted end-to-end tests and a Docker
+build on every push to `main` and every pull request. The live tests are run by hand,
+because they cost money.
 
 The scripted end-to-end tests cover:
 - a task's record surviving a restart;
@@ -283,6 +296,11 @@ The live tests check behaviour that should hold on any good run:
   the only brake.
 - **Docker socket.** The worker uses the host's Docker socket to start sandboxes, which
   is root-equivalent on the host. A remote sandbox service would remove that.
+- **Shallow health check.** `/health` only says the API process is up. It still answers
+  "ok" when Postgres, Redis or ChromaDB is down.
+- **Open advisories.** As of December 2026, ChromaDB 1.5.9 and `orjson` 3.13.0 have known
+  vulnerabilities with no fixed release. Keeping ChromaDB's port on the local machine
+  limits who can reach it.
 - **No migrations.** Tables are created at startup, so a new column on an existing table
   needs a manual migration.
 - **One provider.** The routing layer is in place for other providers; only Anthropic
