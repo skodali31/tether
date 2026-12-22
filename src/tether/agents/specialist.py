@@ -11,7 +11,7 @@ from tether.agents.supervisor import SPECIALIST_DESCRIPTIONS
 from tether.config import settings
 from tether.hitl.escalation import action_key
 from tether.llm import LLMClient, LLMUsage, ToolCall
-from tether.observability.cost import llm_cost
+from tether.observability.cost import budget_cost
 from tether.observability.tracing import clip, mark_error, set_attributes, span
 from tether.tools.registry import (
     ApprovalRequiredError,
@@ -62,8 +62,8 @@ class SpecialistRun:
 
     @property
     def cost_usd(self) -> float:
-        return sum(llm_cost(u.model, u.input_tokens, u.output_tokens,
-                            u.cache_read_input_tokens) or 0.0 for u in self.usage)
+        return sum(budget_cost(u.model, u.input_tokens, u.output_tokens,
+                               u.cache_read_input_tokens) for u in self.usage)
 
 
 class SpecialistAgent:

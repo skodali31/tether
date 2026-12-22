@@ -2,7 +2,7 @@
 
 One task = one trace. The trace id is the task id (both are 128-bit hex), so every run
 segment of a task (before and after each human pause, even across restarts) lands in
-the same trace. Spans carry an `tether.kind` attribute:
+the same trace. Spans carry a `tether.kind` attribute:
 
     segment  one stretch of execution between pauses
     node     a LangGraph node (plan, work, human_plan, ...)

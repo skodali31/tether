@@ -86,12 +86,16 @@ class SpanStore:
 
 
 class SpanStoreExporter(SpanExporter):
+    """Stores Tether's own spans. Libraries that trace themselves (FastAPI, the Anthropic
+    SDK) share the tracer provider; their spans, one set per health check, are skipped."""
+
     def __init__(self, store: SpanStore) -> None:
         self.store = store
 
     def export(self, spans: Sequence[ReadableSpan]) -> SpanExportResult:
+        ours = [s for s in spans if "tether.kind" in (s.attributes or {})]
         try:
-            self.store.add([to_record(s) for s in spans])
+            self.store.add([to_record(s) for s in ours])
             return SpanExportResult.SUCCESS
         except Exception:  # noqa: BLE001 - never crash the app over telemetry
             return SpanExportResult.FAILURE

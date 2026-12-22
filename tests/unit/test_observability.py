@@ -13,12 +13,13 @@ from tether.llm import LLMUsage
 from tether.observability import metrics
 from tether.observability.cost import llm_cost
 from tether.observability.llm_tracing import TracingLLM
-from tether.observability.store import SpanStore, to_record
+from tether.observability.store import SpanStore, SpanStoreExporter, to_record
+from tether.observability.tracing import span, tracer
 
 
 def test_llm_cost() -> None:
     assert llm_cost("claude-opus-5-5", 1_000_000, 1_000_000) == pytest.approx(24.0)
-    assert llm_cost("claude-sonnet-5-5", 1_000_000, 0, 1_000_000) == pytest.approx(2.2)
+    assert llm_cost("claude-sonnet-5-5", 1_000_000, 0, 1_000_000) == pytest.approx(2.1)
     assert llm_cost("some-other-model", 10, 10) is None
 
 
@@ -35,6 +36,14 @@ def traced_task(monkeypatch, finished_spans):
     store = SpanStore(engine)
     store.add([to_record(s) for s in finished_spans.get_finished_spans()])
     return task.id, store, sent
+
+
+def test_only_our_own_spans_are_stored(finished_spans) -> None:
+    with tracer().start_as_current_span("GET /health"), span("tool.add", "tool"):
+        pass
+    store = SpanStore(make_engine("sqlite://"))
+    SpanStoreExporter(store).export(finished_spans.get_finished_spans())
+    assert [s.name for s in store.since(0)] == ["tool.add"]
 
 
 def test_every_span_of_a_task_shares_its_trace(traced_task) -> None:

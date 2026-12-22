@@ -94,8 +94,9 @@ def route_for(role: Role) -> ModelRoute:
 class AnthropicClient:
     def __init__(self, client: anthropic.Anthropic | None = None) -> None:
         # Zero-arg client reads ANTHROPIC_API_KEY from the environment.
+        # TracingLLM already records every call, so the SDK's own spans would be duplicates.
         self._client = client or anthropic.Anthropic(
-            api_key=settings.anthropic_api_key or None
+            api_key=settings.anthropic_api_key or None, open_telemetry=False
         )
 
     def structured(

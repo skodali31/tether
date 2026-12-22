@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import functools
 import json
+import logging
 import operator
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -71,6 +72,8 @@ from tether.memory.long_term_types import MemoryKind
 from tether.memory.service import MemoryServices
 from tether.observability.tracing import mark_error, set_attributes, tracer
 from tether.tools.registry import ToolCallRecord, ToolContext
+
+log = logging.getLogger(__name__)
 
 
 def merge(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
@@ -198,7 +201,7 @@ def build_workflow(
             try:
                 retrieved = memory.retrieve(state["user_id"], state["task"])
             except Exception as e:  # noqa: BLE001 - memory is best-effort
-                update["memory_errors"] = [f"retrieve: {type(e).__name__}: {e}"]
+                _memory_failed(update, "retrieve", e)
         context = [*state.get("memories", []), *(m.as_prompt_line() for m in retrieved)]
         try:
             result = agents.supervisor.plan(state["task"], context)
@@ -411,7 +414,7 @@ def build_workflow(
                 if usage:
                     update["usage"] = [usage]
             except Exception as e:  # noqa: BLE001 - memory is best-effort
-                update["memory_errors"] = [f"remember: {type(e).__name__}: {e}"]
+                _memory_failed(update, "remember", e)
         wm = memory.working_for(state["task_id"])
         if wm:
             _best_effort(update, "working.clear", wm.clear)
@@ -581,7 +584,13 @@ def _best_effort(update: dict[str, Any], label: str, fn: Callable[[], Any]) -> N
     try:
         fn()
     except Exception as e:  # noqa: BLE001 - memory is best-effort
-        update.setdefault("memory_errors", []).append(f"{label}: {type(e).__name__}: {e}")
+        _memory_failed(update, label, e)
+
+
+def _memory_failed(update: dict[str, Any], label: str, e: Exception) -> None:
+    """Memory never fails a task, so say so in the log or nobody would notice."""
+    log.warning("memory failed (%s)", label, exc_info=e)
+    update.setdefault("memory_errors", []).append(f"{label}: {type(e).__name__}: {e}")
 
 
 def _transcript(state: WorkflowState) -> str:

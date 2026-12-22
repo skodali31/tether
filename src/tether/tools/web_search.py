@@ -43,7 +43,9 @@ class ClaudeWebSearch:
     def client(self) -> anthropic.Anthropic:
         # Created on first use so building the registry doesn't require an API key.
         if self._client is None:
-            self._client = anthropic.Anthropic(api_key=settings.anthropic_api_key or None)
+            # search() records its own span, so the SDK's would be a duplicate.
+            self._client = anthropic.Anthropic(
+                api_key=settings.anthropic_api_key or None, open_telemetry=False)
         return self._client
 
     def search(self, args: WebSearchInput) -> WebSearchOutput:
@@ -75,7 +77,7 @@ class ClaudeWebSearch:
             max_tokens=16000,
             system=SYSTEM,
             output_config={"effort": "low"},
-            tools=[{"type": "web_search_20260209", "name": "web_search", "max_uses": 3}],
+            tools=[{"type": "web_search_20260318", "name": "web_search", "max_uses": 3}],
             messages=messages,
         )
 

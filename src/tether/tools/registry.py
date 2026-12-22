@@ -55,7 +55,7 @@ class Tool:
     allowed_specialists: frozenset[Specialist]
     rate_limit: RateLimit | None = None
     # Returns True when a particular call needs human approval (deletion, payments,
-    # sending data out). Used by the human-in-the-loop layer in Phase 3.
+    # sending data out). The human-in-the-loop layer holds these for approval.
     is_sensitive: Callable[[Any], bool] = field(default=lambda _input: False)
     # When True the handler is called as handler(args, ctx) with a ToolContext.
     takes_context: bool = False

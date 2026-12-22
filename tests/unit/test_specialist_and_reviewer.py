@@ -142,6 +142,14 @@ def test_asking_for_tools_again_after_the_budget_ends_the_attempt() -> None:
     assert run.turns == 3 and len(run.tool_calls) == 1
 
 
+def test_the_budget_also_stops_a_model_without_a_known_price() -> None:
+    turn = tool_turn(ToolCall("c1", "add", {"a": 1, "b": 1}))
+    turn.usage = LLMUsage("claude-from-the-future", 100_000, 1_000)
+    run = SpecialistAgent(Specialist.ANALYSIS, ScriptedLLM(turn, final_turn("partial")),
+                          make_registry(), budget_usd=0.3).run(SUBTASK)
+    assert run.over_budget and not run.tool_calls
+
+
 def test_feedback_and_dependency_outputs_reach_the_prompt() -> None:
     llm = ScriptedLLM(final_turn("done"))
     SpecialistAgent(Specialist.ANALYSIS, llm, make_registry()).run(

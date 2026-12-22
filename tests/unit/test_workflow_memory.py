@@ -108,7 +108,7 @@ def test_working_memory_is_filled_during_the_task_and_cleared_after() -> None:
     assert redis_client.keys(f"tether:wm:{tid}:*") == []
 
 
-def test_memory_failures_never_fail_the_task() -> None:
+def test_memory_failures_never_fail_the_task_but_are_logged(caplog) -> None:
     class BrokenMemory(LongTermMemory):
         def __init__(self) -> None:
             pass
@@ -124,3 +124,5 @@ def test_memory_failures_never_fail_the_task() -> None:
     _, result = run(graph, "x")
     assert result["status"] == "done"
     assert [e.split(":")[0] for e in result["memory_errors"]] == ["retrieve", "remember"]
+    assert [r.getMessage() for r in caplog.records if r.levelname == "WARNING"] == [
+        "memory failed (retrieve)", "memory failed (remember)"]
