@@ -12,10 +12,10 @@ approves what matters.
 [![CI](https://github.com/skodali31/tether/actions/workflows/ci.yml/badge.svg)](https://github.com/skodali31/tether/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-[![Tether demo video](docs/demo/tether-demo-poster.jpg)](docs/demo/tether-demo-small.mp4?raw=true)
+https://github.com/user-attachments/assets/e9a50e8c-cf6a-45de-be07-8e9cc83e3b0e
 
-**[Watch the demo](docs/demo/tether-demo-small.mp4?raw=true)** (2:15, with sound): a real
-run, with the waiting cut. The link downloads a 9.6 MB video.
+**The demo** (2:15): a real run, with the waiting cut. It starts muted, so turn the sound on,
+or [download it](docs/demo/tether-demo-small.mp4?raw=true) (9.6 MB).
 
 You give Tether a task in plain language. A **supervisor agent** turns it into a plan
 of subtasks, **specialist agents** carry out the subtasks with real tools, and a
