@@ -12,6 +12,11 @@ approves what matters.
 [![CI](https://github.com/skodali31/tether/actions/workflows/ci.yml/badge.svg)](https://github.com/skodali31/tether/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
+[![Tether demo video](docs/demo/tether-demo-poster.jpg)](docs/demo/tether-demo-small.mp4?raw=true)
+
+**[Watch the demo](docs/demo/tether-demo-small.mp4?raw=true)** (2:15, with sound): a real
+run, with the waiting cut. The link downloads a 9.6 MB video.
+
 You give Tether a task in plain language. A **supervisor agent** turns it into a plan
 of subtasks, **specialist agents** carry out the subtasks with real tools, and a
 **reviewer agent** checks every result before it is used. The system **remembers** what

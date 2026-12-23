@@ -29,10 +29,10 @@
 - [x] CI: lint, unit tests, end-to-end tests and the Docker build
 - [x] Spending limit per specialist attempt, including for models without a known price
 - [x] December 2026 upgrade: all dependencies, Docker images and CI actions; memory failures now logged
+- [x] Demo video, 2:15 ([video](demo/tether-demo-small.mp4), [original script](DEMO.md))
 
 ## Next
 
-- [ ] Demo video, under 5 minutes ([script](DEMO.md))
 - [ ] Login for the API and dashboards
 - [ ] Cancel a running task
 - [ ] A health check that also covers Postgres, Redis and ChromaDB

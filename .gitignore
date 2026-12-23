@@ -27,6 +27,10 @@ chroma_data/
 node_modules/
 ui/dist/
 
+# Full-size demo videos (only the small one is in the repo)
+docs/demo/tether-demo.mp4
+docs/demo/tether-demo-previous.mp4
+
 # OS / editors
 .DS_Store
 .idea/
